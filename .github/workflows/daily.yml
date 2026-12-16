@@ -1,10 +1,10 @@
-# Every morning: fetch the channel's public YouTube numbers, save them, and publish the app.
+# Every 15 minutes: fetch the channel's public YouTube numbers and publish the app with them.
 # Runs free on GitHub. No Claude, no AI.
-name: Daily update
+name: Update the app
 
 on:
   schedule:
-    - cron: "0 9 * * *" # 9am UK in winter (10am in summer time); GitHub can start a few minutes late
+    - cron: "*/15 * * * *" # every 15 minutes (GitHub sometimes starts runs late or skips one when it is busy)
   push:
     branches: [main] # republish straight away when Claude updates the app
   workflow_dispatch: {} # "Run workflow" button
@@ -30,21 +30,24 @@ jobs:
         with:
           node-version: 22
       - name: Fetch today's numbers
+        id: fetch
         continue-on-error: true # before the key is added, still publish the app
-        if: github.event_name != 'push' || hashFiles('data/stats.json') == ''
         run: node scripts/youtube-stats.mjs
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           HIST: data/history.json
           JSON_OUT: data/stats.json
           REPORT: ""
-      - name: Save the numbers
+      - name: If that failed, keep the last good numbers from the live app
+        if: steps.fetch.outcome == 'failure'
+        run: curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/stats.json" -o data/stats.json || true
+      - name: Save the start-of-day snapshot (changes once a day)
         run: |
           git config user.name "pinhole-app-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data/history.json
           git diff --cached --quiet && exit 0
-          git commit -m "Daily numbers"
+          git commit -m "Start-of-day numbers"
           git pull --rebase
           git push
       - name: Build the app

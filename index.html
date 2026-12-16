@@ -107,7 +107,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
     <div><span class="big">54.6%</span> <span style="color:var(--dim)">up from 45.5%. Send Claude new screenshots to update this.</span></div>
     <div class="stats">
       <div><b id="s-total">…</b>total views</div>
-      <div><b id="s-day">…</b>since yesterday</div>
+      <div><b id="s-day">…</b>views today</div>
       <div><b id="s-subs">…</b>subscribers</div>
     </div>
   </div>
@@ -120,7 +120,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 <main class="w">
 <section id="today">
   <h2>Today</h2>
-  <p class="sub">Worked out by the robot from this morning's numbers.</p>
+  <p class="sub">Worked out by the robot from the latest numbers. Updates every 15 minutes.</p>
   <ul class="todo auto" id="auto"></ul>
   <h2 style="font-size:21px;margin-top:18px">What the numbers say</h2>
   <ul class="ins" id="ins"></ul>
@@ -152,7 +152,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 </section>
 </main>
 
-<footer class="w">Numbers update by themselves every morning at 9 (no Claude usage). Lessons, plans and ideas update when you chat with Claude and say "update my app".<br><button id="refresh" type="button">Refresh now</button></footer>
+<footer class="w">Numbers update by themselves every 15 minutes (no Claude usage). Lessons, plans and ideas update when you chat with Claude and say "update my app".<br><button id="refresh" type="button">Refresh now</button></footer>
 
 <script>
 {
@@ -203,8 +203,8 @@ $('learn').innerHTML=learnt.map(x=>`<div class="learn"><span class="d">${esc(x.d
 $('idealist').innerHTML=ideas.map(x=>`<div class="idea"><div class="t">${esc(x.t)}</div><p>${esc(x.p)}</p></div>`).join('');
 
 function drawStats(d){
- const day=new Date(d.updated+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
- $('updated').textContent='Numbers from '+day;
+ const t=d.at?new Date(d.at):null;
+ $('updated').textContent=t?'Numbers from '+t.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Numbers from '+d.updated;
  $('s-total').textContent=fmt(d.total);
  $('s-day').textContent=d.totalDay==null?'new':(d.totalDay>=0?'+':'')+fmt(d.totalDay);
  $('s-subs').textContent=d.subs==null?'hidden':fmt(d.subs);
@@ -224,6 +224,7 @@ async function load(){
  }
 }
 load();
+setInterval(()=>{if(!document.hidden)load()},5*60*1000);
 $('refresh').addEventListener('click',load);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 

@@ -8,6 +8,7 @@
 //   series/stats/latest.json   the same report as data, read by the phone app (pinhole-app repo)
 // Paths can be changed with the env vars HIST, REPORT (empty = skip) and JSON_OUT.
 //
+// It can run as often as every 15 minutes: history only changes once a day.
 // Run by hand: YOUTUBE_API_KEY=... node scripts/youtube-stats.mjs
 
 import fs from "node:fs";
@@ -80,8 +81,11 @@ const bar = (n, max) => "█".repeat(Math.max(1, Math.round((n / (max || 1)) * 1
 
 export function buildReport(data, history, now = new Date()) {
   const today = londonDate(now);
+  // history keeps one "start of day" snapshot per day, saved by the first run of that day.
+  // "Today" growth is measured from today's snapshot (or yesterday's on the first run of a day),
+  // so the robot can run every 15 minutes without saving 96 snapshots a day.
   const days = Object.keys(history).filter((d) => d < today).sort();
-  const prev = days.length ? history[days[days.length - 1]] : null;
+  const prev = history[today] || (days.length ? history[days[days.length - 1]] : null);
   const weekAgoDay = days.filter((d) => daysSince(d + "T00:00:00Z", now) >= 7).pop();
   const weekAgo = weekAgoDay ? history[weekAgoDay] : null;
 
@@ -149,7 +153,7 @@ export function buildReport(data, history, now = new Date()) {
   for (const v of vids) md.push(`| ${v.title} | ${fmt(v.views)} ${bar(v.views, max)} | ${v.day == null ? "-" : "+" + fmt(v.day)} | ${v.week == null ? "-" : "+" + fmt(v.week)} | ${v.likes} | ${v.comments} | ${len(v.secs)} | ${v.legend ? "legend" : "original"} |`);
   md.push(``, `"Stayed to watch" isn't here: YouTube only shows it to someone logged in as you, so check it in the YouTube Studio app.`, ``);
   const json = {
-    updated: today,
+    updated: today, at: now.toISOString(),
     total, totalDay, subs: data.hiddenSubs ? null : data.subs, count: vids.length,
     todos: todo, insights: ins,
     videos: vids.map(({ id, title, published, secs, views, likes, comments, day, week, legend }) => ({ id, title, published, secs, views, likes, comments, day, week, legend })),
@@ -165,7 +169,7 @@ async function main() {
   const data = await fetchVideos();
   const history = fs.existsSync(HIST) ? JSON.parse(fs.readFileSync(HIST, "utf8")) : {};
   const { md, json } = buildReport(data, history);
-  history[londonDate()] = { subs: data.subs, videos: Object.fromEntries(data.videos.map((v) => [v.id, v.views])) };
+  if (!history[londonDate()]) history[londonDate()] = { subs: data.subs, videos: Object.fromEntries(data.videos.map((v) => [v.id, v.views])) };
   fs.mkdirSync(path.dirname(HIST), { recursive: true });
   fs.writeFileSync(HIST, JSON.stringify(history, null, 1) + "\n");
   if (REPORT) fs.writeFileSync(REPORT, md);
