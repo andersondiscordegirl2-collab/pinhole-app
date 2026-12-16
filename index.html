@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pinhole</title>
+<meta name="theme-color" content="#14100C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14100C;--card:#211912;--line:#3B2A1E;--ink:#E6DABb;--dim:#A99B7E;--mus:#B8962E;--red:#C4523F;--paper:#D8CBA8}
+:root[data-theme=light]{color-scheme:light;--bg:#D8CBA8;--card:#E6DCBF;--line:#B9A983;--ink:#1E160F;--dim:#5E5A52;--mus:#7E6414;--red:#8E3B32;--paper:#3B2A1E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w{max-width:760px;margin:0 auto;padding:0 18px}
+h1,h2,.tw{font-family:"Special Elite",monospace;font-weight:400}
+header{padding:28px 0 8px}
+.date{color:var(--dim);font-size:14px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.05;margin:6px 0 10px;color:var(--paper)}
+.lead{font-size:17px;margin:0 0 18px}
+.lead b{color:var(--red)}
+.meter{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:22px;transform:rotate(-.4deg)}
+.meter .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);flex-wrap:wrap}
+.track{position:relative;height:34px;background:var(--bg);margin:10px 0 6px;border:1px solid var(--line)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--mus)}
+.goal{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--red)}
+.goal span{position:absolute;top:-22px;left:-14px;font-size:12px;color:var(--red);white-space:nowrap}
+.big{font-family:"Special Elite";font-size:40px;color:var(--paper);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{font-size:13px;color:var(--dim)}
+.stats b{display:block;font-family:"Special Elite";font-weight:400;font-size:26px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--dim);text-decoration:none;padding:12px 10px;min-height:44px;font-size:15px}
+nav a.on{color:var(--paper);box-shadow:inset 0 -3px var(--red)}
+section{padding:22px 0 8px;scroll-margin-top:50px}
+h2{font-size:26px;margin:0 0 4px;color:var(--paper)}
+.sub{color:var(--dim);font-size:14px;margin:0 0 14px}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:14px 14px 14px 60px;position:relative}
+.todo li:nth-child(odd){transform:rotate(.25deg)}
+.todo input{position:absolute;left:14px;top:14px;width:30px;height:30px;accent-color:var(--red);margin:0}
+.todo label{display:block;cursor:pointer}
+.todo .t{font-weight:800;display:block}
+.todo .why{display:block;color:var(--dim);font-size:15px;margin-top:4px}
+.todo .tag{display:inline-block;font-size:12px;padding:1px 7px;margin-bottom:6px;background:var(--red);color:#F1E6CC}
+.todo .tag.m{background:var(--mus);color:#14100C}
+.todo .tag.g{background:var(--line);color:var(--ink)}
+.todo li.done{opacity:.5}
+.todo li.done .t{text-decoration:line-through}
+.learn{border-left:3px solid var(--mus);padding:2px 0 2px 14px;margin:0 0 18px}
+.learn .d{font-size:13px;color:var(--dim)}
+.learn .h{font-weight:800;display:block;margin:2px 0}
+.learn p{margin:0;font-size:15px}
+.vid{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vid .n{font-family:"Special Elite";font-size:24px;color:var(--mus)}
+.vid .t{font-weight:600}
+.vid .m{font-size:14px;color:var(--dim)}
+.pill{display:inline-block;font-size:12px;padding:1px 7px;border:1px solid var(--line);margin:4px 4px 0 0}
+.pill.r{border-color:var(--red);color:var(--red)}
+.pill.o{border-color:var(--mus);color:var(--mus)}
+.bars .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .b{height:16px;background:var(--mus)}
+.bars .b.r{background:var(--red)}
+.bars .v{text-align:right;font-family:"Special Elite"}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.idea{background:var(--card);border:1px solid var(--line);padding:12px}
+.idea .t{font-family:"Special Elite";font-size:19px;color:var(--paper)}
+.idea p{margin:4px 0 0;font-size:14px;color:var(--dim)}
+.daily{display:block;margin:0 0 18px;padding:14px 16px;min-height:44px;background:var(--red);color:#F1E6CC;text-decoration:none;font-weight:800}
+footer{color:var(--dim);font-size:13px;padding:24px 0 40px}
+button{font:inherit;min-height:44px;padding:8px 14px;background:transparent;color:var(--dim);border:1px solid var(--line);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+</style>
+
+<style>
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.auto li{padding-left:14px}
+.auto li b{color:var(--paper)}
+.ins{margin:0;padding:0;list-style:none}
+.ins li{border-left:3px solid var(--red);padding:2px 0 2px 14px;margin:0 0 14px;font-size:15px}
+.ins b{color:var(--paper)}
+.sv{padding:10px 0;border-bottom:1px solid var(--line)}
+.sv .t{font-weight:600;font-size:15px}
+.sv .row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin-top:6px}
+.sv .b{height:12px;background:var(--mus)}
+.sv .b.o{background:var(--red)}
+.sv .v{text-align:right;font-family:"Special Elite"}
+.sv .m{font-size:13px;color:var(--dim);margin-top:3px}
+.up{color:var(--mus)}
+.note{background:var(--card);border:1px solid var(--line);padding:12px 14px;font-size:14px;color:var(--dim)}
+#refresh{margin-top:6px}
+</style>
+</head>
+<body>
+<header class="w">
+  <div class="date tw" id="updated">Loading today's numbers…</div>
+  <h1>Legends land every time, and Heartbeat proved an original can too.</h1>
+  <p class="lead">Every legend Short sits around 1.1k to 1.4k views. <b>He Can Hear Your Heartbeat</b>, our own story, hit 1.1k in under two days. The other two originals are stuck near 70.</p>
+  <div class="meter">
+    <div class="lab"><span>Shorts "stayed to watch" (channel average)</span><span>13 Dec</span></div>
+    <div class="track"><div class="fill" style="width:54.6%"></div><div class="goal" style="left:60%"><span>goal 60%</span></div></div>
+    <div><span class="big">54.6%</span> <span style="color:var(--dim)">up from 45.5%. Send Claude new screenshots to update this.</span></div>
+    <div class="stats">
+      <div><b id="s-total">…</b>total views</div>
+      <div><b id="s-day">…</b>since yesterday</div>
+      <div><b id="s-subs">…</b>subscribers</div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="w" id="nav">
+  <a href="#today" class="on">Today</a><a href="#next">Do next</a><a href="#learnt">Learnt</a><a href="#shorts">Shorts</a><a href="#ideas">Ideas</a>
+</div></nav>
+
+<main class="w">
+<section id="today">
+  <h2>Today</h2>
+  <p class="sub">Worked out by the robot from this morning's numbers.</p>
+  <ul class="todo auto" id="auto"></ul>
+  <h2 style="font-size:21px;margin-top:18px">What the numbers say</h2>
+  <ul class="ins" id="ins"></ul>
+</section>
+
+<section id="next">
+  <h2>Do next</h2>
+  <p class="sub">From Claude. Tick them off as you go; ticks are saved on this phone.</p>
+  <ul class="todo" id="todo"></ul>
+  <button id="reset" type="button">Untick everything</button>
+</section>
+
+<section id="learnt">
+  <h2>What we learnt</h2>
+  <p class="sub">Lessons from your videos, newest first.</p>
+  <div id="learn"></div>
+</section>
+
+<section id="shorts">
+  <h2>Every Short</h2>
+  <p class="sub">Views so far, most first. Red: our own stories.</p>
+  <div id="vids"><p class="note">Loading…</p></div>
+</section>
+
+<section id="ideas">
+  <h2>Next stories</h2>
+  <p class="sub">Pick one and Claude will write the script and shot list.</p>
+  <div class="ideas" id="idealist"></div>
+</section>
+</main>
+
+<footer class="w">Numbers update by themselves every morning at 9 (no Claude usage). Lessons, plans and ideas update when you chat with Claude and say "update my app".<br><button id="refresh" type="button">Refresh now</button></footer>
+
+<script>
+{
+const todos=[
+ {id:'pushfilms',tag:'Important',c:'',t:'Get the Whistle and Fingers films onto GitHub',w:'Their code is not in the shared project, so it only lives on the computer they were made on. Next time you are at that computer, open Claude there and say: "commit and push everything to main". Then they are backed up and your collaborator can see them.'},
+ {id:'reply',tag:'Today',c:'',t:'Reply to the 6 comments on "Never Look Up at the Monk"',w:'It is your most commented Short. Replies in the first days tell YouTube people care, so it gets shown to more viewers.'},
+ {id:'stayed',tag:'This week',c:'m',t:'Send me "Stayed to watch" screenshots',w:'The robot can count views but not this. YouTube Studio app > Content > a Short > Analytics. Start with Heartbeat and Kuchisake, your two most interesting results.'},
+ {id:'chase',tag:'Idea to test',c:'g',t:'Try a second first-person chase story',w:'Heartbeat is the only original that worked, and it was a frantic first-person chase. One more test tells us whether that style is a winner or a one-off.'},
+ {id:'length',tag:'Good news',c:'g',t:'Length doesn\'t seem to change views',w:'Legends under a minute and over a minute both average about 1.3k views. So keep them under a minute: they are easier to watch to the end and replay.'},
+ {id:'main',tag:'Bigger project',c:'g',t:'Decide on the first main (landscape) video',w:'The Bucket already has a 2-minute landscape version that just needs re-rendering. Long videos pay more per view and build subscribers, but Shorts grow you faster right now.'},
+ {id:'next',tag:'Creative',c:'g',t:'Pick the next legend from "Next stories"',w:'Start the script while the others go out, so you always have one ready.'}
+];
+const learnt=[
+ {d:'16 Dec',h:'An original story can work',p:'He Can Hear Your Heartbeat got 1.1k views in under two days, as many as the legends. The Lift and Lights Out are around 70. The difference may be the frantic first-person chase.'},
+ {d:'16 Dec',h:'Legends are reliable, not lucky',p:'Nine legend Shorts all landed between about 800 and 1.4k views. The rule from 13 December holds.'},
+ {d:'14 Dec',h:'More detail looks better',p:'You said the models looked too low poly, so Kuchisake got bevelled card, bumpy paper and jointed hands. That is now the standard for new films.'},
+ {d:'13 Dec',h:'Scary means rules and silence',p:'From your "not scary enough" note on Teke Teke: give a rule to survive, then take it away. Total silence before each scare, a fake-out first, then the real hit.'},
+ {d:'13 Dec',h:'Nothing passes through anything',p:'The Yule Cat\'s eye went through a window. Now every creature has a known reach and every close contact is checked before rendering.'},
+ {d:'13 Dec',h:'Show the world, not just faces',p:'You said the Yule Cat was too zoomed in. Wide shots of the village made the scale scary.'},
+ {d:'13 Dec',h:'Real legends beat made-up stories',p:'The umibozu Bucket got about 1,000 views. Our original Lift and Lights Out got about 40. People search for what they already know.'},
+ {d:'13 Dec',h:'Shorter Shorts keep viewers',p:'The 1:35 Lift only kept 45.5%. Under a minute with a hook in 2 seconds pushed the channel to 54.6%.'},
+ {d:'13 Dec',h:'Quick endings loop better',p:'A 4-second question card with Mister Pinhole popping up, then straight back to the start, so people watch again.'},
+ {d:'12 Dec',h:'Fewer whispers',p:'The Bucket felt too whispery. Now there are at most one or two whispers per video, saved for the biggest moment.'}
+];
+const ideas=[
+ {t:'Bloody Mary',p:'The mirror rule everyone knows. Easy to set at a sleepover. Huge search interest.'},
+ {t:'La Llorona',p:'The weeping woman by the river. Her cry is the warning: quiet means close.'},
+ {t:'Black-Eyed Children',p:'Kids at your door asking to come in. Never say yes. Works in your existing street set.'},
+ {t:'Something for January',p:'Christmas ends soon. Ask me for a New Year or winter legend to keep the seasonal boost going.'}
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const fmt=n=>n==null?'-':n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1)+'k':String(n);
+const len=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const $=id=>document.getElementById(id);
+
+let saved={};
+try{saved=JSON.parse(localStorage.getItem('ph-todo')||'{}')}catch(e){}
+const todoEl=$('todo');
+function drawTodo(){
+ todoEl.innerHTML=todos.map(x=>`<li class="${saved[x.id]?'done':''}"><input type="checkbox" id="c-${x.id}" data-id="${x.id}" ${saved[x.id]?'checked':''}><label for="c-${x.id}"><span class="tag ${x.c}">${esc(x.tag)}</span><span class="t">${esc(x.t)}</span><span class="why">${esc(x.w)}</span></label></li>`).join('');
+}
+drawTodo();
+todoEl.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;saved[id]=e.target.checked;try{localStorage.setItem('ph-todo',JSON.stringify(saved))}catch(err){}drawTodo()});
+$('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem('ph-todo')}catch(e){}drawTodo()});
+$('learn').innerHTML=learnt.map(x=>`<div class="learn"><span class="d">${esc(x.d)}</span><span class="h">${esc(x.h)}</span><p>${esc(x.p)}</p></div>`).join('');
+$('idealist').innerHTML=ideas.map(x=>`<div class="idea"><div class="t">${esc(x.t)}</div><p>${esc(x.p)}</p></div>`).join('');
+
+function drawStats(d){
+ const day=new Date(d.updated+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ $('updated').textContent='Numbers from '+day;
+ $('s-total').textContent=fmt(d.total);
+ $('s-day').textContent=d.totalDay==null?'new':(d.totalDay>=0?'+':'')+fmt(d.totalDay);
+ $('s-subs').textContent=d.subs==null?'hidden':fmt(d.subs);
+ $('auto').innerHTML=d.todos.map(t=>`<li>${md(t)}</li>`).join('');
+ $('ins').innerHTML=(d.insights.length?d.insights:['Not enough data yet.']).map(t=>`<li>${md(t)}</li>`).join('');
+ const max=Math.max(1,...d.videos.map(v=>v.views));
+ $('vids').innerHTML=d.videos.map(v=>`<div class="sv"><div class="t">${esc(v.title)}</div><div class="row"><div class="b ${v.legend?'':'o'}" style="width:${Math.max(2,v.views/max*100)}%"></div><span class="v">${fmt(v.views)}</span></div><div class="m">${v.day?`<span class="up">+${fmt(v.day)} today</span> · `:''}${len(v.secs)} · ${v.likes} likes · ${v.comments} comments · ${v.legend?'legend':'our own story'}</div></div>`).join('');
+}
+async function load(){
+ try{
+  const r=await fetch('data/stats.json?'+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  drawStats(await r.json());
+ }catch(e){
+  $('updated').textContent='Couldn\'t load today\'s numbers. Check your internet, then tap Refresh.';
+  if($('vids').textContent.includes('Loading'))$('vids').innerHTML='<p class="note">No numbers yet. They appear after the robot\'s first run.</p>';
+ }
+}
+load();
+$('refresh').addEventListener('click',load);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-40% 0px -55% 0px'});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)});
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

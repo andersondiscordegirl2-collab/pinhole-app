@@ -1,0 +1,60 @@
+# Every morning: fetch the channel's public YouTube numbers, save them, and publish the app.
+# Runs free on GitHub. No Claude, no AI.
+name: Daily update
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 9am UK in winter (10am in summer time); GitHub can start a few minutes late
+  push:
+    branches: [main] # republish straight away when Claude updates the app
+  workflow_dispatch: {} # "Run workflow" button
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch today's numbers
+        continue-on-error: true # before the key is added, still publish the app
+        if: github.event_name != 'push' || hashFiles('data/stats.json') == ''
+        run: node scripts/youtube-stats.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          HIST: data/history.json
+          JSON_OUT: data/stats.json
+          REPORT: ""
+      - name: Save the numbers
+        run: |
+          git config user.name "pinhole-app-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily numbers"
+          git pull --rebase
+          git push
+      - name: Build the app
+        run: |
+          mkdir -p _site
+          cp -r index.html manifest.webmanifest sw.js icons data _site/
+          rm -f _site/data/history.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
